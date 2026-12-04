@@ -23,10 +23,8 @@ class IngresoEgresoService:
 
     @staticmethod
     def _parsear_fecha(fecha_str):
-        """Convierte 'AAAA-MM-DD' en un datetime, combinando ese día con
-        la hora actual (para que el orden dentro del listado tenga sentido
-        sin tener que pedirle al jefe que también elija la hora).
-        Devuelve (datetime, error)."""
+        """Convierte 'AAAA-MM-DD' en un datetime UTC (naive) correspondiente
+        al mediodía de ese día en Colombia. Devuelve (datetime, error)."""
         if not fecha_str:
             return None, None
 
@@ -35,8 +33,8 @@ class IngresoEgresoService:
         except ValueError:
             return None, "fecha debe tener el formato AAAA-MM-DD"
 
-        ahora = datetime.utcnow()
-        return datetime.combine(dia_elegido, ahora.time()), None
+        mediodia_col = datetime.combine(dia_elegido, time(12, 0), tzinfo=ZONA_COLOMBIA)
+        return mediodia_col.astimezone(ZONA_UTC).replace(tzinfo=None), None
 
     @staticmethod
     def listar(tipo=None, desde=None, hasta=None):
