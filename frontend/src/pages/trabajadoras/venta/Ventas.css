@@ -327,3 +327,61 @@
   font-weight: 700;
   color: var(--pa-black);
 }
+
+.tvad-antiguos {
+  margin-bottom: 18px;
+}
+
+.tvad-antiguos-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #E8E8E4;
+  border-radius: 12px;
+  background: #FFF8D6;
+  color: #171717;
+  font-size: 13px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.tvad-antiguos-titulo,
+.tvad-antiguos-derecha {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tvad-antiguos-titulo {
+  font-weight: 700;
+}
+
+.tvad-antiguos-cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.tvad-antiguos-buscador {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid #E8E8E4;
+  border-radius: 10px;
+  background: #FFFFFF;
+  color: #777777;
+}
+
+.tvad-antiguos-buscador input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+  color: #171717;
+}

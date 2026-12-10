@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ShoppingBag, Check, Clock3, Calendar, User } from "lucide-react";
+import { ShoppingBag, Check, Clock3, Calendar, User, ChevronDown, ChevronUp, Search } from "lucide-react";
 import { listarOrdenes, listarOrdenesPendientes, marcarOrdenPagada } from "../../../api/ordenes";
 import "./Ventas.css";
 
@@ -41,6 +41,8 @@ function esHoyLocal(isoString) {
 export default function Ventas() {
   const [ordenes, setOrdenes] = useState([]);
   const [creditosAntiguos, setCreditosAntiguos] = useState([]);
+  const [antiguosAbierto, setAntiguosAbierto] = useState(false);
+  const [filtroCliente, setFiltroCliente] = useState("");
   const [cargando, setCargando] = useState(true);
   const [marcandoId, setMarcandoId] = useState(null);
   const [cobrandoId, setCobrandoId] = useState(null);
@@ -118,6 +120,12 @@ export default function Ventas() {
     );
   }
 
+  const textoFiltro = filtroCliente.trim().toLowerCase();
+  const antiguosFiltrados = creditosAntiguos.filter((o) =>
+    (o.cliente_nombre || "sin cliente").toLowerCase().includes(textoFiltro)
+  );
+  const totalAntiguos = creditosAntiguos.reduce((sum, o) => sum + Number(o.total), 0);
+
   const totalHoy = ordenes.reduce((sum, o) => sum + Number(o.total), 0);
   const pendientes = ordenes.filter((o) => o.metodo_pago === "credito" && !o.pagada);
 
@@ -142,39 +150,68 @@ export default function Ventas() {
 
       {creditosAntiguos.length > 0 && (
         <section className="tvad-antiguos">
-          <h2>
-            <Clock3 size={15} />
-            Cuentas por cobrar de días anteriores ({creditosAntiguos.length})
-          </h2>
+          <button
+            type="button"
+            className="tvad-antiguos-cabecera"
+            onClick={() => setAntiguosAbierto((v) => !v)}
+            aria-expanded={antiguosAbierto}
+          >
+            <span className="tvad-antiguos-titulo">
+              <Clock3 size={15} />
+              Cuentas por cobrar de días anteriores ({creditosAntiguos.length})
+            </span>
+            <span className="tvad-antiguos-derecha">
+              <strong>{formatearMoneda(totalAntiguos)}</strong>
+              {antiguosAbierto ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+            </span>
+          </button>
 
-          {creditosAntiguos.map((orden) => (
-            <div key={orden.id} className="tvad-tarjeta">
-              <div className="tvad-fila-principal">
-                <div className="tvad-titulo">
-                  <User size={15} />
-                  <span>{orden.cliente_nombre || "Sin cliente"}</span>
-                </div>
-                <span className="tvad-total">{formatearMoneda(orden.total)}</span>
+          {antiguosAbierto && (
+            <div className="tvad-antiguos-cuerpo">
+              <div className="tvad-antiguos-buscador">
+                <Search size={15} />
+                <input
+                  type="text"
+                  placeholder="Buscar por cliente..."
+                  value={filtroCliente}
+                  onChange={(e) => setFiltroCliente(e.target.value)}
+                />
               </div>
 
-              <div className="tvad-detalle">
-                <span>Pedido #{orden.id}</span>
-                <span>·</span>
-                <span>{formatearDia(orden.fecha)}</span>
-              </div>
+              {antiguosFiltrados.length === 0 ? (
+                <p className="tvad-sin-ventas">Ningún cliente coincide</p>
+              ) : (
+                antiguosFiltrados.map((orden) => (
+                  <div key={orden.id} className="tvad-tarjeta">
+                    <div className="tvad-fila-principal">
+                      <div className="tvad-titulo">
+                        <User size={15} />
+                        <span>{orden.cliente_nombre || "Sin cliente"}</span>
+                      </div>
+                      <span className="tvad-total">{formatearMoneda(orden.total)}</span>
+                    </div>
 
-              <div className="tvad-items">
-                {orden.ventas.map((v) => (
-                  <div key={v.id} className="tvad-item">
-                    <span>{v.cantidad} × {v.producto_nombre}</span>
-                    <span>{formatearMoneda(v.total)}</span>
+                    <div className="tvad-detalle">
+                      <span>Pedido #{orden.id}</span>
+                      <span>·</span>
+                      <span>{formatearDia(orden.fecha)}</span>
+                    </div>
+
+                    <div className="tvad-items">
+                      {orden.ventas.map((v) => (
+                        <div key={v.id} className="tvad-item">
+                          <span>{v.cantidad} × {v.producto_nombre}</span>
+                          <span>{formatearMoneda(v.total)}</span>
+                        </div>
+                      ))}
+                    </div>
+
+                    {renderCobro(orden)}
                   </div>
-                ))}
-              </div>
-
-              {renderCobro(orden)}
+                ))
+              )}
             </div>
-          ))}
+          )}
         </section>
       )}
 
