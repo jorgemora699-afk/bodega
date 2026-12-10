@@ -1,6 +1,6 @@
 .caja-container {
   /* Colores de esta pantalla: cambia el acento aquí si quieres otro amarillo */
-  --caja-acento: var(--color-brand, #f5c400);
+  --caja-acento: var(--color-brand, var(--pa-yellow));
   --caja-oscuro: var(--color-sidebar-bg, #1a2332);
   --caja-texto-sobre-acento: #14181f;
 

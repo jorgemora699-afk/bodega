@@ -8,10 +8,11 @@ from app.infrastructure.models import (
     MovimientoInventario,
     MovimientoInsumo,
 )
+from app.application.fecha_cobro import fecha_efectiva_venta, venta_cobrada
 
 from datetime import datetime, time
 from zoneinfo import ZoneInfo
-from sqlalchemy import func, or_
+from sqlalchemy import func
 from app.infrastructure.models import IngresoEgreso, Venta, Orden
 from app.domain.periodos import rango_mes
 
@@ -220,14 +221,16 @@ class IngresoEgresoService:
         ).all()
 
         # Día calendario en hora Colombia, no en UTC
-        dia_colombia = func.date(func.timezone("America/Bogota", func.timezone("UTC", Venta.fecha)))
+        # Un pedido a crédito cuenta el día en que se cobró, no el del pedido
+        dia_colombia = func.date(
+            func.timezone("America/Bogota", func.timezone("UTC", fecha_efectiva_venta()))
+        ).label("dia")
 
         filas = (
-            db.session.query(dia_colombia.label("dia"), func.sum(Venta.total).label("total"))
+            db.session.query(dia_colombia, func.sum(Venta.total).label("total"))
+            .select_from(Venta)
             .outerjoin(Orden, Venta.orden_id == Orden.id)
-            .filter(Venta.fecha.between(inicio, fin))
-            # ventas sueltas (sin orden) o pedidos ya pagados; las cuentas por cobrar pendientes no cuentan
-            .filter(or_(Orden.id.is_(None), Orden.pagada.is_(True)))
+            .filter(fecha_efectiva_venta().between(inicio, fin), venta_cobrada())
             .group_by(dia_colombia)
             .all()
         )

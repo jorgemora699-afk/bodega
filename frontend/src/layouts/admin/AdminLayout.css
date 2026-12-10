@@ -4,20 +4,28 @@
    ========================================================= */
 
 :root {
-  --pa-yellow: #f5c400;
-  --pa-yellow-dark: #dcae00;
-  --pa-yellow-light: #fff8d6;
+  /* Conservo los nombres --pa-* para no tocar todo el código.
+     OJO: --pa-black ahora es el VERDE de marca. */
+  --pa-yellow: #E3B040;
+  --pa-yellow-dark: #C99A2E;
+  --pa-yellow-light: #FAF0D0;
 
-  --pa-black: #171717;
-  --pa-black-soft: #222222;
+  --pa-black: #2F5630;
+  --pa-black-soft: #234424;
 
-  --pa-white: #ffffff;
+  --pa-white: #FFFFFF;
 
-  --pa-bg: #f7f7f5;
-  --pa-border: #e8e8e4;
+  --pa-bg: #F7F3E6;
+  --pa-border: #E6E0CB;
 
-  --pa-text: #202020;
-  --pa-text-soft: #777777;
+  --pa-text: #1F2A1F;
+  --pa-text-soft: #5F6B58;
+
+  --pa-danger: #C62828;
+  --pa-danger-bg: #FDECEA;
+
+  --pa-green-ink: #A9BBA0;   /* textos suaves sobre verde */
+  --pa-cream: #EFE7CC;       /* textos claros sobre verde */
 }
 
 
@@ -173,7 +181,7 @@
 
   letter-spacing: 1.4px;
 
-  color: #8f8f8f;
+  color: var(--pa-green-ink);
 
   padding: 0 12px 10px;
 }
@@ -197,7 +205,7 @@
 
   border-radius: 10px;
 
-  color: #bdbdbd;
+  color: var(--pa-cream);
 
   text-decoration: none;
 
@@ -228,7 +236,7 @@
 /* HOVER */
 
 .admin-nav-link:hover {
-  background: rgba(245, 196, 0, 0.10);
+  background: rgba(227, 176, 64, 0.10);
 
   color: var(--pa-white);
 
@@ -248,7 +256,7 @@
   font-weight: 800;
 
   box-shadow:
-    0 5px 14px rgba(245, 196, 0, 0.20);
+    0 5px 14px rgba(227, 176, 64, 0.20);
 }
 
 
@@ -337,7 +345,7 @@
 
 
 .admin-user-info span {
-  color: #858585;
+  color: var(--pa-green-ink);
 
   font-size: 10px;
 }
@@ -399,9 +407,9 @@
 
   gap: 10px;
 
-  background: #242424;
+  background: var(--pa-black-soft);
 
-  border: 1px solid rgba(245, 196, 0, 0.25);
+  border: 1px solid rgba(227, 176, 64, 0.25);
 
   border-radius: 10px;
 
@@ -443,7 +451,7 @@
 
 
 .admin-logout-confirm-botones button:first-child {
-  background: #333333;
+  background: rgba(255, 255, 255, 0.14);
 
   color: #d1d1d1;
 }
@@ -638,7 +646,7 @@
   border-radius: 9px;
 
   background: transparent;
-  color: #777;
+  color: var(--pa-green-ink);
 
   cursor: pointer;
 
@@ -651,12 +659,12 @@
 }
 
 .admin-sonido-btn.activo {
-  color: var(--pa-yellow, #f5c400);
-  border-color: rgba(245, 196, 0, 0.25);
+  color: var(--pa-yellow, var(--pa-yellow));
+  border-color: rgba(227, 176, 64, 0.25);
 }
 
 .admin-sonido-btn.activo:hover {
-  background: rgba(245, 196, 0, 0.10);
+  background: rgba(227, 176, 64, 0.10);
 }
 
 /* =========================================
@@ -685,7 +693,7 @@
   border: 1px solid rgba(255, 255, 255, 0.10);
   border-radius: 10px;
 
-  background: #1c1c1c;
+  background: rgba(0, 0, 0, 0.18);
   color: #777;
 
   cursor: pointer;
@@ -697,17 +705,17 @@
 }
 
 .admin-sonido-btn:hover {
-  background: #252525;
+  background: rgba(0, 0, 0, 0.28);
   color: #fff;
 }
 
 .admin-sonido-btn.activo {
-  color: var(--pa-yellow, #f5c400);
-  border-color: rgba(245, 196, 0, 0.25);
+  color: var(--pa-yellow, var(--pa-yellow));
+  border-color: rgba(227, 176, 64, 0.25);
 }
 
 .admin-sonido-btn.activo:hover {
-  background: rgba(245, 196, 0, 0.08);
+  background: rgba(227, 176, 64, 0.08);
 }
 
 
@@ -727,8 +735,8 @@
   border: 1px solid rgba(255, 255, 255, 0.10);
   border-radius: 10px;
 
-  background: #1c1c1c;
-  color: #cfcfcf;
+  background: rgba(0, 0, 0, 0.18);
+  color: var(--pa-cream);
 
   cursor: pointer;
 
@@ -742,7 +750,7 @@
 }
 
 .admin-logout-btn:hover {
-  background: #252525;
+  background: rgba(0, 0, 0, 0.28);
   color: #fff;
   border-color: rgba(255, 255, 255, 0.16);
 }

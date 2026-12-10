@@ -330,7 +330,7 @@ export default function PedidoArteFrio() {
           </div>
 
           <h2>Pedido enviado</h2>
-          <p>Punto Amarillo recibió tu pedido y lo va a preparar.</p>
+          <p>LUCA Fast Food recibió tu pedido y lo va a preparar.</p>
 
           {pedidoEnviado.id && (
             <span className="pa-exito-numero">Pedido #{pedidoEnviado.id}</span>
@@ -390,7 +390,7 @@ export default function PedidoArteFrio() {
             <span className="pa-header-cliente">Pedido para: {miCliente.nombre}</span>
           )}
           <h1>Hacer pedido</h1>
-          <p>Toca los productos que quieres pedirle a Punto Amarillo</p>
+          <p>Toca los productos que quieres pedirle a LUCA Fast Food</p>
         </header>
       )}
 
@@ -405,7 +405,7 @@ export default function PedidoArteFrio() {
           {catalogo.length === 0 ? (
             <p className="pa-sin-catalogo">
               Todavía no hay productos disponibles para pedir. Avísale al jefe de
-              Punto Amarillo que configure tus precios especiales.
+              LUCA Fast Food que configure tus precios especiales.
             </p>
           ) : (
             <>

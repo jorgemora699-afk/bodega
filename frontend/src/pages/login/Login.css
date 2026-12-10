@@ -4,23 +4,28 @@
    ========================================================= */
 
 :root {
-  --pa-yellow: #f5c400;
-  --pa-yellow-dark: #dcae00;
-  --pa-yellow-light: #fff8d6;
+  /* Conservo los nombres --pa-* para no tocar todo el código.
+     OJO: --pa-black ahora es el VERDE de marca. */
+  --pa-yellow: #E3B040;
+  --pa-yellow-dark: #C99A2E;
+  --pa-yellow-light: #FAF0D0;
 
-  --pa-black: #171717;
-  --pa-black-soft: #222222;
+  --pa-black: #2F5630;
+  --pa-black-soft: #234424;
 
-  --pa-white: #ffffff;
+  --pa-white: #FFFFFF;
 
-  --pa-bg: #f7f7f5;
-  --pa-border: #e8e8e4;
+  --pa-bg: #F7F3E6;
+  --pa-border: #E6E0CB;
 
-  --pa-text: #202020;
-  --pa-text-soft: #777777;
+  --pa-text: #1F2A1F;
+  --pa-text-soft: #5F6B58;
 
-  --pa-danger: #c62828;
-  --pa-danger-bg: #fdecea;
+  --pa-danger: #C62828;
+  --pa-danger-bg: #FDECEA;
+
+  --pa-green-ink: #A9BBA0;   /* textos suaves sobre verde */
+  --pa-cream: #EFE7CC;       /* textos claros sobre verde */
 }
 
 
@@ -219,7 +224,7 @@
 
   border-color: var(--pa-yellow);
 
-  box-shadow: 0 0 0 4px rgba(245, 196, 0, 0.18);
+  box-shadow: 0 0 0 4px rgba(227, 176, 64, 0.18);
 }
 
 .login-input-wrapper:focus-within .login-input-icon {
@@ -276,7 +281,7 @@
   font-size: 11px;
   font-weight: 700;
 
-  color: #8a6d00;
+  color: #8A6A12;
 }
 
 .login-error {
@@ -340,7 +345,7 @@
 
   cursor: pointer;
 
-  box-shadow: 0 6px 18px rgba(245, 196, 0, 0.35);
+  box-shadow: 0 6px 18px rgba(227, 176, 64, 0.35);
 
   transition:
     background 0.18s ease,
@@ -351,7 +356,7 @@
 .login-submit:hover:not(:disabled) {
   background: var(--pa-yellow-dark);
 
-  box-shadow: 0 8px 22px rgba(245, 196, 0, 0.45);
+  box-shadow: 0 8px 22px rgba(227, 176, 64, 0.45);
 }
 
 .login-submit:active:not(:disabled) {
@@ -368,7 +373,7 @@
   width: 16px;
   height: 16px;
 
-  border: 2.5px solid rgba(23, 23, 23, 0.25);
+  border: 2.5px solid rgba(47, 86, 48, 0.25);
   border-top-color: var(--pa-black);
   border-radius: 50%;
 
@@ -455,7 +460,7 @@
     font-size: 15px;
     line-height: 1.5;
 
-    color: #a5a5a0;
+    color: var(--pa-green-ink);
   }
 
   .login-features {
@@ -483,7 +488,7 @@
 
     background: rgba(255, 255, 255, 0.04);
 
-    color: #dddddd;
+    color: var(--pa-cream);
 
     font-size: 12px;
     font-weight: 700;

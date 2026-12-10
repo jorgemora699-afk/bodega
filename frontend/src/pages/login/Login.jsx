@@ -69,7 +69,7 @@ export default function Login() {
       <aside className="login-brand">
         <img
           src="/logo.png"
-          alt="Punto Amarillo"
+          alt="LUCA Fast Food"
           className="login-brand-logo"
         />
 
@@ -189,7 +189,7 @@ export default function Login() {
             )}
           </button>
 
-          <p className="login-footer">Punto Amarillo · Acceso privado</p>
+          <p className="login-footer">LUCA Fast Food · Acceso privado</p>
         </form>
       </main>
     </div>

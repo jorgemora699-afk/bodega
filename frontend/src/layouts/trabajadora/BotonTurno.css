@@ -61,11 +61,11 @@
 /* ---------- Caja cerrada: texto amarillo subrayado ---------- */
 
 .turno-link.cerrado {
-  color: var(--color-brand, #f5c400);
+  color: var(--color-brand, var(--pa-yellow));
 }
 
 .turno-link.cerrado .turno-link-punto {
-  background: var(--color-brand, #f5c400);
+  background: var(--color-brand, var(--pa-yellow));
 }
 
 .turno-link.cerrado .turno-link-titulo {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { ShoppingBag, Check, Clock3, Calendar } from "lucide-react";
-import { listarOrdenes, marcarOrdenPagada } from "../../../api/ordenes";
+import { ShoppingBag, Check, Clock3, Calendar, User } from "lucide-react";
+import { listarOrdenes, listarOrdenesPendientes, marcarOrdenPagada } from "../../../api/ordenes";
 import "./Ventas.css";
 
 function formatearFecha(isoString) {
@@ -9,6 +9,8 @@ function formatearFecha(isoString) {
     minute: "2-digit",
   });
 }
+
+const ETIQUETA_COBRO = { efectivo: "en efectivo", transferencia: "por transferencia" };
 
 function formatearMoneda(valor) {
   return `$${Number(valor).toLocaleString("es-CO")}`;
@@ -21,6 +23,14 @@ function hoyISO() {
   return local.toISOString().slice(0, 10);
 }
 
+function formatearDia(isoString) {
+  return new Date(isoString).toLocaleDateString("es-CO", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
+}
+
 function esHoyLocal(isoString) {
   const fecha = new Date(isoString);
   const offset = fecha.getTimezoneOffset();
@@ -30,8 +40,10 @@ function esHoyLocal(isoString) {
 
 export default function Ventas() {
   const [ordenes, setOrdenes] = useState([]);
+  const [creditosAntiguos, setCreditosAntiguos] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [marcandoId, setMarcandoId] = useState(null);
+  const [cobrandoId, setCobrandoId] = useState(null);
   const [mensaje, setMensaje] = useState(null);
   const [error, setError] = useState(null);
 
@@ -44,8 +56,13 @@ export default function Ventas() {
     setError(null);
 
     try {
-      const data = await listarOrdenes();
+      const [data, pendientesTodas] = await Promise.all([
+        listarOrdenes(),
+        listarOrdenesPendientes(),
+      ]);
       setOrdenes(data.filter((o) => esHoyLocal(o.fecha)));
+      // los de hoy ya salen en la lista de abajo; aquí van los de días anteriores
+      setCreditosAntiguos(pendientesTodas.filter((o) => !esHoyLocal(o.fecha)));
     } catch (err) {
       setError("No se pudieron cargar las ventas de hoy");
     } finally {
@@ -53,20 +70,52 @@ export default function Ventas() {
     }
   }
 
-  async function marcarPagada(ordenId) {
+  async function marcarPagada(ordenId, metodoCobro) {
     setMarcandoId(ordenId);
     setError(null);
     setMensaje(null);
 
     try {
-      await marcarOrdenPagada(ordenId);
-      setMensaje("Pedido marcado como pagado");
+      await marcarOrdenPagada(ordenId, metodoCobro);
+      setCobrandoId(null);
+      setMensaje(`Pedido cobrado ${ETIQUETA_COBRO[metodoCobro]}`);
       await cargarDatos(true);
     } catch (err) {
       setError(err.response?.data?.error || "No se pudo marcar como pagado");
     } finally {
       setMarcandoId(null);
     }
+  }
+
+  function renderCobro(orden) {
+    const marcandoEsta = marcandoId === orden.id;
+    return (
+      <>
+                    {cobrandoId === orden.id ? (
+                    <div className="tvad-metodos">
+                      <span>¿Cómo pagó?</span>
+                      <button type="button" className="tvad-metodo" onClick={() => marcarPagada(orden.id, "efectivo")} disabled={marcandoEsta}>
+                        Efectivo
+                      </button>
+                      <button type="button" className="tvad-metodo" onClick={() => marcarPagada(orden.id, "transferencia")} disabled={marcandoEsta}>
+                        Transferencia
+                      </button>
+                      <button type="button" className="tvad-metodo-cancelar" onClick={() => setCobrandoId(null)} disabled={marcandoEsta}>
+                        Cancelar
+                      </button>
+                    </div>
+                    ) : (
+                    <button
+                      className="tvad-btn-pagar"
+                      onClick={() => setCobrandoId(orden.id)}
+                      disabled={marcandoEsta}
+                    >
+                      <Check size={14} />
+                      {marcandoEsta ? "Marcando..." : "Marcar como pagada"}
+                    </button>
+                    )}
+      </>
+    );
   }
 
   const totalHoy = ordenes.reduce((sum, o) => sum + Number(o.total), 0);
@@ -91,6 +140,44 @@ export default function Ventas() {
         </div>
       )}
 
+      {creditosAntiguos.length > 0 && (
+        <section className="tvad-antiguos">
+          <h2>
+            <Clock3 size={15} />
+            Cuentas por cobrar de días anteriores ({creditosAntiguos.length})
+          </h2>
+
+          {creditosAntiguos.map((orden) => (
+            <div key={orden.id} className="tvad-tarjeta">
+              <div className="tvad-fila-principal">
+                <div className="tvad-titulo">
+                  <User size={15} />
+                  <span>{orden.cliente_nombre || "Sin cliente"}</span>
+                </div>
+                <span className="tvad-total">{formatearMoneda(orden.total)}</span>
+              </div>
+
+              <div className="tvad-detalle">
+                <span>Pedido #{orden.id}</span>
+                <span>·</span>
+                <span>{formatearDia(orden.fecha)}</span>
+              </div>
+
+              <div className="tvad-items">
+                {orden.ventas.map((v) => (
+                  <div key={v.id} className="tvad-item">
+                    <span>{v.cantidad} × {v.producto_nombre}</span>
+                    <span>{formatearMoneda(v.total)}</span>
+                  </div>
+                ))}
+              </div>
+
+              {renderCobro(orden)}
+            </div>
+          ))}
+        </section>
+      )}
+
       {cargando ? (
         <p className="tvad-cargando">Cargando...</p>
       ) : (
@@ -98,8 +185,6 @@ export default function Ventas() {
           {ordenes.map((orden) => {
             const esCredito = orden.metodo_pago === "credito";
             const pendiente = esCredito && !orden.pagada;
-            const marcandoEsta = marcandoId === orden.id;
-
             return (
               <div key={orden.id} className="tvad-tarjeta">
                 <div className="tvad-fila-principal">
@@ -120,6 +205,8 @@ export default function Ventas() {
                       ) : (
                         <>
                           <Check size={11} /> Pagada
+                          {orden.metodo_cobro && orden.metodo_cobro !== "credito" &&
+                            ` · ${orden.metodo_cobro}`}
                         </>
                       )}
                     </span>
@@ -148,16 +235,7 @@ export default function Ventas() {
                   <span>{formatearFecha(orden.fecha)}</span>
                 </div>
 
-                {pendiente && (
-                  <button
-                    className="tvad-btn-pagar"
-                    onClick={() => marcarPagada(orden.id)}
-                    disabled={marcandoEsta}
-                  >
-                    <Check size={14} />
-                    {marcandoEsta ? "Marcando..." : "Marcar como pagada"}
-                  </button>
-                )}
+                {pendiente && renderCobro(orden)}
               </div>
             );
           })}

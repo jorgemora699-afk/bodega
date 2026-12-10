@@ -37,7 +37,7 @@ const PERIODOS = [
 ];
 
 const COLORES_METODO = {
-  efectivo: "#f5c400",
+  efectivo: "var(--pa-yellow)",
   transferencia: "#222222",
   datafono: "#9c7a3c",
 };
@@ -327,8 +327,8 @@ export default function Dashboard() {
                     <AreaChart data={porDia} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                       <defs>
                         <linearGradient id="ventasGradiente" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#f5c400" stopOpacity={0.35} />
-                          <stop offset="100%" stopColor="#f5c400" stopOpacity={0} />
+                          <stop offset="0%" stopColor="var(--pa-yellow)" stopOpacity={0.35} />
+                          <stop offset="100%" stopColor="var(--pa-yellow)" stopOpacity={0} />
                         </linearGradient>
                       </defs>
                       <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--color-border)" />

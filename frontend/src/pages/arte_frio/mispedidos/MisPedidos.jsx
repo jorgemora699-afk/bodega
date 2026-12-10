@@ -253,7 +253,7 @@ export default function MisPedidos() {
               </span>
             )}
           </h1>
-          <p>Historial de lo que has pedido a Punto Amarillo</p>
+          <p>Historial de lo que has pedido a LUCA Fast Food</p>
         </div>
 
         <button

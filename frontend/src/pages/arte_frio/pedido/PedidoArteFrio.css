@@ -91,7 +91,7 @@
 
 .pa-buscador:focus-within {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(245, 196, 0, 0.12);
+  box-shadow: 0 0 0 3px rgba(227, 176, 64, 0.12);
 }
 
 .pa-buscador input {
@@ -305,7 +305,7 @@
 }
 
 .pa-cantidad:focus-within {
-  box-shadow: 0 0 0 3px rgba(245, 196, 0, 0.18);
+  box-shadow: 0 0 0 3px rgba(227, 176, 64, 0.18);
 }
 
 .pa-cantidad button {
@@ -547,7 +547,7 @@
 
 .pa-detalle textarea:focus {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(245, 196, 0, 0.12);
+  box-shadow: 0 0 0 3px rgba(227, 176, 64, 0.12);
 }
 
 .pa-detalle textarea::placeholder {

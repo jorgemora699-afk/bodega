@@ -169,7 +169,7 @@ export default function TrabajadoraLayout() {
         <div className="trab-brand">
           <img
             src="/logo.png"
-            alt="Punto Amarillo"
+            alt="LUCA Fast Food"
             className="trab-logo"
           />
         </div>
@@ -207,7 +207,7 @@ export default function TrabajadoraLayout() {
             </strong>
 
             <span>
-              Punto Amarillo
+              LUCA Fast Food
             </span>
           </div>
 

@@ -49,7 +49,7 @@ export default function ArteFrioLayout() {
         <div className="trab-brand">
           <img
             src="/logo.png"
-            alt="Punto Amarillo"
+            alt="LUCA Fast Food"
             className="trab-logo"
           />
         </div>
@@ -62,7 +62,7 @@ export default function ArteFrioLayout() {
             </strong>
 
             <span>
-              Pedidos a Punto Amarillo
+              Pedidos a LUCA Fast Food
             </span>
           </div>
 

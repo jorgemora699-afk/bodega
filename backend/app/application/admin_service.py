@@ -1,5 +1,5 @@
 from datetime import datetime, date
-from sqlalchemy import func, exists, and_, or_, case
+from sqlalchemy import func, case
 from app import db
 from app.infrastructure.models import Venta, Producto, Horario, IngresoEgreso, Trabajadora, Orden
 from app.domain.salario import (
@@ -8,25 +8,15 @@ from app.domain.salario import (
     calcular_salario_mensual_prorrateado,
 )
 from calendar import monthrange
-from app.domain.periodos import rango_por_periodo
-from app.domain.periodos import rango_por_periodo as _rango_por_periodo
 from zoneinfo import ZoneInfo
 from app.domain.periodos import rango_por_periodo, rango_periodo_anterior
 from app.domain.periodos import rango_por_mes
 
+from app.application.fecha_cobro import (
+    fecha_efectiva_venta, fecha_efectiva_orden, metodo_efectivo_venta,
+    venta_cobrada, orden_cobrada,
+)
 
-def _venta_excluye_credito_pendiente():
-    """Condición para usar en .filter() sobre consultas que parten de Venta.
-    Excluye las ventas cuya orden es a crédito y aún no ha sido pagada —
-    esas no deben sumar en ningún reporte hasta que se marquen como pagadas.
-    Una venta sin orden asociada (orden_id nulo) nunca se excluye."""
-    return ~exists().where(
-        and_(
-            Orden.id == Venta.orden_id,
-            Orden.metodo_pago == "credito",
-            Orden.pagada == False,
-        )
-    )
 
 def _resolver_rango(periodo, anio=None, mes=None):
     """Si se especifica anio y mes, usa ese mes calendario completo
@@ -37,11 +27,6 @@ def _resolver_rango(periodo, anio=None, mes=None):
     return rango_por_periodo(periodo)
 
 
-def _orden_excluye_credito_pendiente():
-    """Misma exclusión, para consultas que parten directamente de Orden."""
-    return or_(Orden.metodo_pago != "credito", Orden.pagada == True)
-
-
 class AdminService:
 
     @staticmethod
@@ -49,13 +34,15 @@ class AdminService:
         inicio, fin = _resolver_rango(periodo, anio, mes)
 
         def _totales(ini, fin_):
-            venta_q = db.session.query(func.coalesce(func.sum(Venta.total), 0)).filter(
-                Venta.fecha.between(ini, fin_),
-                _venta_excluye_credito_pendiente(),
+            venta_q = (
+                db.session.query(func.coalesce(func.sum(Venta.total), 0))
+                .select_from(Venta)
+                .outerjoin(Orden, Venta.orden_id == Orden.id)
+                .filter(fecha_efectiva_venta().between(ini, fin_), venta_cobrada())
             )
             orden_q = db.session.query(func.count(Orden.id)).filter(
-                Orden.fecha.between(ini, fin_),
-                _orden_excluye_credito_pendiente(),
+                fecha_efectiva_orden().between(ini, fin_),
+                orden_cobrada(),
             )
             suelta_q = db.session.query(func.count(Venta.id)).filter(
                 Venta.orden_id.is_(None),
@@ -105,9 +92,11 @@ class AdminService:
             Producto.nombre,
             func.sum(Venta.cantidad).label("cantidad_vendida"),
             func.sum(Venta.total).label("total_generado"),
-        ).join(Venta, Venta.producto_id == Producto.id).filter(
-            Venta.fecha.between(inicio, fin),
-            _venta_excluye_credito_pendiente(),
+        ).join(Venta, Venta.producto_id == Producto.id).outerjoin(
+            Orden, Venta.orden_id == Orden.id
+        ).filter(
+            fecha_efectiva_venta().between(inicio, fin),
+            venta_cobrada(),
         )
 
         if trabajadora_id:
@@ -131,10 +120,13 @@ class AdminService:
     def balance(periodo="mes", anio=None, mes=None):
         inicio, fin = _resolver_rango(periodo, anio, mes)
 
-        ingresos_ventas = db.session.query(func.coalesce(func.sum(Venta.total), 0)).filter(
-            Venta.fecha.between(inicio, fin),
-            _venta_excluye_credito_pendiente(),
-        ).scalar()
+        ingresos_ventas = (
+            db.session.query(func.coalesce(func.sum(Venta.total), 0))
+            .select_from(Venta)
+            .outerjoin(Orden, Venta.orden_id == Orden.id)
+            .filter(fecha_efectiva_venta().between(inicio, fin), venta_cobrada())
+            .scalar()
+        )
 
         ingresos_manuales = db.session.query(func.coalesce(func.sum(IngresoEgreso.monto), 0)).filter(
             IngresoEgreso.tipo == "ingreso",
@@ -174,9 +166,11 @@ class AdminService:
             func.sum(Venta.total).label("total_vendido"),
             func.count(func.distinct(Venta.orden_id)).label("pedidos_con_orden"),
             ventas_sueltas_expr.label("ventas_sueltas"),
-        ).join(Venta, Venta.trabajadora_id == Trabajadora.id).filter(
-            Venta.fecha.between(inicio, fin),
-            _venta_excluye_credito_pendiente(),
+        ).join(Venta, Venta.trabajadora_id == Trabajadora.id).outerjoin(
+            Orden, Venta.orden_id == Orden.id
+        ).filter(
+            fecha_efectiva_venta().between(inicio, fin),
+            venta_cobrada(),
         ).group_by(Trabajadora.id, Trabajadora.nombre).order_by(
             func.sum(Venta.total).desc()
         ).all()
@@ -195,14 +189,15 @@ class AdminService:
     def ventas_por_dia(periodo="semana", anio=None, mes=None, trabajadora_id=None):
         inicio, fin = _resolver_rango(periodo, anio, mes)
 
-        fecha_colombia = func.date(func.timezone("America/Bogota", func.timezone("UTC", Venta.fecha)))
+        fecha_colombia = func.date(
+            func.timezone("America/Bogota", func.timezone("UTC", fecha_efectiva_venta()))
+        ).label("fecha")
 
-        query = db.session.query(
-            fecha_colombia.label("fecha"),
-            func.sum(Venta.total).label("total"),
-        ).filter(
-            Venta.fecha.between(inicio, fin),
-            _venta_excluye_credito_pendiente(),
+        query = (
+            db.session.query(fecha_colombia, func.sum(Venta.total).label("total"))
+            .select_from(Venta)
+            .outerjoin(Orden, Venta.orden_id == Orden.id)
+            .filter(fecha_efectiva_venta().between(inicio, fin), venta_cobrada())
         )
 
         if trabajadora_id:
@@ -240,10 +235,13 @@ class AdminService:
             inicio_dt = inicio_local.astimezone(zona_utc).replace(tzinfo=None)
             fin_dt = fin_local.astimezone(zona_utc).replace(tzinfo=None)
 
-            total_ventas = db.session.query(func.coalesce(func.sum(Venta.total), 0)).filter(
-                Venta.fecha.between(inicio_dt, fin_dt),
-                _venta_excluye_credito_pendiente(),
-            ).scalar()
+            total_ventas = (
+                db.session.query(func.coalesce(func.sum(Venta.total), 0))
+                .select_from(Venta)
+                .outerjoin(Orden, Venta.orden_id == Orden.id)
+                .filter(fecha_efectiva_venta().between(inicio_dt, fin_dt), venta_cobrada())
+                .scalar()
+            )
 
             resultado.append({
                 "etiqueta": inicio.strftime("%b %Y"),
@@ -416,13 +414,16 @@ class AdminService:
             inicio_ant, fin_ant = rango_periodo_anterior(periodo)
 
         def _totales(ini, fn):
-            total_ventas = db.session.query(func.coalesce(func.sum(Venta.total), 0)).filter(
-                Venta.fecha.between(ini, fn),
-                _venta_excluye_credito_pendiente(),
-            ).scalar()
+            total_ventas = (
+                db.session.query(func.coalesce(func.sum(Venta.total), 0))
+                .select_from(Venta)
+                .outerjoin(Orden, Venta.orden_id == Orden.id)
+                .filter(fecha_efectiva_venta().between(ini, fn), venta_cobrada())
+                .scalar()
+            )
             cantidad_pedidos = db.session.query(func.count(Orden.id)).filter(
-                Orden.fecha.between(ini, fn),
-                _orden_excluye_credito_pendiente(),
+                fecha_efectiva_orden().between(ini, fn),
+                orden_cobrada(),
             ).scalar()
             return float(total_ventas), cantidad_pedidos
 
@@ -459,20 +460,24 @@ class AdminService:
 
         ventas_sueltas_expr = func.count(case((Venta.orden_id.is_(None), Venta.id)))
 
+        metodo = metodo_efectivo_venta().label("metodo")
+
         query = db.session.query(
-            Venta.metodo_pago,
+            metodo,
             func.sum(Venta.total).label("total"),
             func.count(func.distinct(Venta.orden_id)).label("pedidos_con_orden"),
             ventas_sueltas_expr.label("ventas_sueltas"),
+        ).select_from(Venta).outerjoin(
+            Orden, Venta.orden_id == Orden.id
         ).filter(
-            Venta.fecha.between(inicio, fin),
-            _venta_excluye_credito_pendiente(),
+            fecha_efectiva_venta().between(inicio, fin),
+            venta_cobrada(),
         )
 
         if trabajadora_id:
             query = query.filter(Venta.trabajadora_id == trabajadora_id)
 
-        resultados = query.group_by(Venta.metodo_pago).all()
+        resultados = query.group_by(metodo).all()
 
         total_general = sum(float(r.total) for r in resultados)
 
@@ -480,7 +485,7 @@ class AdminService:
         for r in resultados:
             cantidad_pedidos = r.pedidos_con_orden + r.ventas_sueltas
             salida.append({
-                "metodo_pago": r.metodo_pago,
+                "metodo_pago": r.metodo,
                 "total": float(r.total),
                 "porcentaje": round((float(r.total) / total_general) * 100, 1) if total_general > 0 else 0,
                 "cantidad_pedidos": cantidad_pedidos,

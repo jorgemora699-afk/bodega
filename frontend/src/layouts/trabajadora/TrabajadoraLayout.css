@@ -5,20 +5,28 @@
    ========================================================= */
 
 :root {
-  --pa-yellow: #f5c400;
-  --pa-yellow-dark: #dcae00;
-  --pa-yellow-light: #fff8d6;
+  /* Conservo los nombres --pa-* para no tocar todo el código.
+     OJO: --pa-black ahora es el VERDE de marca. */
+  --pa-yellow: #E3B040;
+  --pa-yellow-dark: #C99A2E;
+  --pa-yellow-light: #FAF0D0;
 
-  --pa-black: #171717;
-  --pa-black-soft: #222222;
+  --pa-black: #2F5630;
+  --pa-black-soft: #234424;
 
-  --pa-white: #ffffff;
+  --pa-white: #FFFFFF;
 
-  --pa-bg: #f7f7f5;
-  --pa-border: #e8e8e4;
+  --pa-bg: #F7F3E6;
+  --pa-border: #E6E0CB;
 
-  --pa-text: #202020;
-  --pa-text-soft: #777777;
+  --pa-text: #1F2A1F;
+  --pa-text-soft: #5F6B58;
+
+  --pa-danger: #C62828;
+  --pa-danger-bg: #FDECEA;
+
+  --pa-green-ink: #A9BBA0;   /* textos suaves sobre verde */
+  --pa-cream: #EFE7CC;       /* textos claros sobre verde */
 }
 
 
@@ -57,7 +65,7 @@
 
   padding: 0 24px;
 
-  background: #171717;
+  background: var(--pa-black);
 
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 
@@ -125,7 +133,7 @@
 .trab-user-info span {
   font-size: 10px;
 
-  color: #999999;
+  color: var(--pa-green-ink);
 }
 
 .trab-user-avatar {
@@ -138,9 +146,9 @@
 
   border-radius: 10px;
 
-  background: #f5c400;
+  background: var(--pa-yellow);
 
-  color: #171717;
+  color: var(--pa-black);
 
   font-size: 13px;
   font-weight: 900;
@@ -165,9 +173,9 @@
 
   border: 1px solid rgba(255, 255, 255, 0.14);
 
-  background: #222222;
+  background: rgba(255, 255, 255, 0.08);
 
-  color: #dddddd;
+  color: var(--pa-cream);
 
   font-family: inherit;
 
@@ -180,11 +188,11 @@
 }
 
 .trab-topbar-salir:hover {
-  background: #f5c400;
+  background: var(--pa-yellow);
 
-  border-color: #f5c400;
+  border-color: var(--pa-yellow);
 
-  color: #171717;
+  color: var(--pa-black);
 }
 
 
@@ -235,7 +243,7 @@
 
 
 .trab-logout-confirm-no {
-  background: #333;
+  background: rgba(255, 255, 255, 0.14);
 
   color: #ddd;
 }
@@ -310,7 +318,7 @@
 
   gap: 4px;
 
-  color: #8f8f8f;
+  color: var(--pa-green-ink);
 
   text-decoration: none;
 
@@ -362,7 +370,7 @@
 
 
 .trab-tab.activo .trab-tab-icon {
-  background: rgba(245, 196, 0, 0.13);
+  background: rgba(227, 176, 64, 0.13);
 
   color: var(--pa-yellow);
 }
@@ -539,7 +547,7 @@ body.venta-selector-abierto .trab-tabbar {
   border-radius: 9px;
 
   background: transparent;
-  color: #777777;
+  color: var(--pa-green-ink);
 
   cursor: pointer;
 
@@ -553,11 +561,11 @@ body.venta-selector-abierto .trab-tabbar {
 
 .notif-btn-sonido.activo {
   color: var(--pa-yellow);
-  border-color: rgba(245, 196, 0, 0.25);
+  border-color: rgba(227, 176, 64, 0.25);
 }
 
 .notif-btn-sonido.activo:hover {
-  background: rgba(245, 196, 0, 0.10);
+  background: rgba(227, 176, 64, 0.10);
 }
 
 @media (max-width: 600px) {

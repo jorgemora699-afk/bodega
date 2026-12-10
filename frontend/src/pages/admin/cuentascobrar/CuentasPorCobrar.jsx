@@ -13,6 +13,8 @@ function formatearFecha(isoString) {
   });
 }
 
+const ETIQUETA_COBRO = { efectivo: "en efectivo", transferencia: "por transferencia" };
+
 function formatearMoneda(valor) {
   return `$${Number(valor).toLocaleString("es-CO")}`;
 }
@@ -28,6 +30,7 @@ export default function CuentasPorCobrar() {
   const [ordenes, setOrdenes] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [marcandoId, setMarcandoId] = useState(null);
+  const [cobrandoId, setCobrandoId] = useState(null); // orden que está eligiendo cómo pagó
   const [expandidoId, setExpandidoId] = useState(null);
 
   const [mensaje, setMensaje] = useState(null);
@@ -50,12 +53,14 @@ export default function CuentasPorCobrar() {
     }
   }
 
-  async function marcarPagada(ordenId) {
+  async function marcarPagada(ordenId, metodoCobro) {
     setMarcandoId(ordenId);
     setError(null);
+    setMensaje(null);
     try {
-      await marcarOrdenPagada(ordenId);
-      setMensaje("Pedido marcado como pagado");
+      await marcarOrdenPagada(ordenId, metodoCobro);
+      setCobrandoId(null);
+      setMensaje(`Pedido cobrado ${ETIQUETA_COBRO[metodoCobro]}. Cuenta desde hoy en los reportes.`);
       setOrdenes((actual) => actual.filter((o) => o.id !== ordenId));
     } catch (err) {
       setError(err.response?.data?.error || "No se pudo marcar el pedido como pagado");
@@ -200,14 +205,29 @@ export default function CuentasPorCobrar() {
                 )}
 
                 <div className="cxc-acciones">
+                  {cobrandoId === orden.id ? (
+                  <div className="cxc-metodos">
+                    <span>¿Cómo pagó?</span>
+                    <button type="button" className="cxc-metodo" onClick={() => marcarPagada(orden.id, "efectivo")} disabled={marcandoEsta}>
+                      Efectivo
+                    </button>
+                    <button type="button" className="cxc-metodo" onClick={() => marcarPagada(orden.id, "transferencia")} disabled={marcandoEsta}>
+                      Transferencia
+                    </button>
+                    <button type="button" className="cxc-metodo-cancelar" onClick={() => setCobrandoId(null)} disabled={marcandoEsta}>
+                      Cancelar
+                    </button>
+                  </div>
+                  ) : (
                   <button
                     className="cxc-btn-pagar"
-                    onClick={() => marcarPagada(orden.id)}
+                    onClick={() => setCobrandoId(orden.id)}
                     disabled={marcandoEsta}
                   >
                     <Check size={14} />
                     {marcandoEsta ? "Marcando..." : "Marcar como pagada"}
                   </button>
+                  )}
                 </div>
               </div>
             );

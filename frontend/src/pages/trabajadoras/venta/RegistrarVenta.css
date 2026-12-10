@@ -1654,7 +1654,7 @@
   padding: 0.9rem;
   border-radius: var(--radius-lg);
   background: var(--color-brand-tint);
-  border: 1.5px solid var(--color-brand, #f5c400);
+  border: 1.5px solid var(--color-brand, var(--pa-yellow));
   animation: venta-sinturno-aparecer 0.2s ease;
 }
 
@@ -1666,7 +1666,7 @@
   height: 38px;
   flex-shrink: 0;
   border-radius: 50%;
-  background: var(--color-brand, #f5c400);
+  background: var(--color-brand, var(--pa-yellow));
   color: var(--color-brand-dark, #1a1a1a);
 }
 
