@@ -124,7 +124,6 @@ export default function Ventas() {
   const antiguosFiltrados = creditosAntiguos.filter((o) =>
     (o.cliente_nombre || "sin cliente").toLowerCase().includes(textoFiltro)
   );
-  const totalAntiguos = creditosAntiguos.reduce((sum, o) => sum + Number(o.total), 0);
 
   const totalHoy = ordenes.reduce((sum, o) => sum + Number(o.total), 0);
   const pendientes = ordenes.filter((o) => o.metodo_pago === "credito" && !o.pagada);
@@ -161,7 +160,6 @@ export default function Ventas() {
               Cuentas por cobrar de días anteriores ({creditosAntiguos.length})
             </span>
             <span className="tvad-antiguos-derecha">
-              <strong>{formatearMoneda(totalAntiguos)}</strong>
               {antiguosAbierto ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
             </span>
           </button>
